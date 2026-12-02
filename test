@@ -1,1 +1,14 @@
-DGE_API_TOKEN=2a53a7ee2ba3325f3bc452e5505ca3be73813de18ba1e169a8154499fdd83541
+$tempDrive = 'D:'
+$day = '2026\11\26'
+$src = 'E:\AISystem'
+$dst = "$tempDrive\eval_pack"
+
+New-Item -ItemType Directory -Force "$dst\live300", "$dst\recent" | Out-Null
+Get-Content "$src\tools\eval_live.txt" -Encoding UTF8 | Where-Object { $_.Trim() -ne '' } | ForEach-Object { Copy-Item -LiteralPath $_ -Destination "$dst\live300\" }
+Copy-Item "$src\saved_gate_images\babelooq_edge\$day\gate_1\cars\*.jpg" "$dst\recent\"
+
+"live300: $((Get-ChildItem "$dst\live300" -Filter *.jpg).Count)"
+"recent:  $((Get-ChildItem "$dst\recent" -Filter *.jpg).Count)"
+
+Compress-Archive -Path "$dst" -DestinationPath "$tempDrive\eval_pack.zip" -Force
+"ZIP Ready: $tempDrive\eval_pack.zip"

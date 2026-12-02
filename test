@@ -1,14 +1,23 @@
-$tempDrive = 'D:'
-$day = '2026\11\26'
 $src = 'E:\AISystem'
-$dst = "$tempDrive\eval_pack"
-
+$dst = 'E:\eval_pack_tmp'
 New-Item -ItemType Directory -Force "$dst\live300", "$dst\recent" | Out-Null
-Get-Content "$src\tools\eval_live.txt" -Encoding UTF8 | Where-Object { $_.Trim() -ne '' } | ForEach-Object { Copy-Item -LiteralPath $_ -Destination "$dst\live300\" }
-Copy-Item "$src\saved_gate_images\babelooq_edge\$day\gate_1\cars\*.jpg" "$dst\recent\"
+
+Get-Content "$src\tools\eval_live.txt" -Encoding UTF8 | Where-Object { $_.Trim() -ne '' } | ForEach-Object {
+    $p = $_.Trim()
+    if (-not [System.IO.Path]::IsPathRooted($p)) { $p = Join-Path $src $p }
+    if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination "$dst\live300\" }
+}
+
+$day = '2026\11\26'
+$recentPath = "$src\saved_gate_images\babelooq_edge\$day\gate_1\cars"
+if (-not (Test-Path $recentPath)) {
+    $latestDay = Get-ChildItem "$src\saved_gate_images\babelooq_edge\2026\*" -Directory |
+                 Get-ChildItem -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+    $recentPath = Join-Path $latestDay.FullName "gate_1\cars"
+}
+Copy-Item "$recentPath\*.jpg" "$dst\recent\"
 
 "live300: $((Get-ChildItem "$dst\live300" -Filter *.jpg).Count)"
 "recent:  $((Get-ChildItem "$dst\recent" -Filter *.jpg).Count)"
-
-Compress-Archive -Path "$dst" -DestinationPath "$tempDrive\eval_pack.zip" -Force
-"ZIP Ready: $tempDrive\eval_pack.zip"
+Compress-Archive -Path "$dst\*" -DestinationPath "E:\eval_pack.zip" -Force
+"ZIP Ready: E:\eval_pack.zip"
